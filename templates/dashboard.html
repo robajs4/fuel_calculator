@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Aktualne ceny paliw – średnia z dolnośląskiego</h3>
+<table class="table">
+    <tr>
+        <th>Rodzaj paliwa</th>
+        <th>Cena za litr (zł)</th>
+        <th>Ostatnia aktualizacja</th>
+    </tr>
+    {% for p in prices_db %}
+    <tr>
+        <td>{{ p.fuel_type }}</td>
+        <td>{{ p.price_per_l }}</td>
+        <td>{{ p.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<hr>
+
+<h2>Kalkulator spalania</h2>
+<form method="post">
+    <label>Samochód:</label>
+    <select name="car_id" required>
+        {% for car in cars %}
+        <option value="{{ car.id }}">
+    {{ car.brand }} {{ car.model }} ({{ car.fuel.name }})
+        </option>
+        {% endfor %}
+    </select>
+    <label>Dystans (km):</label>
+    <input type="number" name="distance" min="1" step="0.1" required>
+    <label>Dodatkowe obciążenie (kg):</label>
+    <input type="number" name="extra_load" min="0" step="1" value="0" required>
+    <label>Profil jazdy:</label>
+    <select name="profile" required>
+        <option value="miasto">Miasto</option>
+        <option value="trasa">Trasa</option>
+        <option value="mieszane">Mieszane</option>
+    </select>
+    <button type="submit">Oblicz</button>
+</form>
+
+{% if result %}
+    <h3>Wyniki dla: {{ result.car.name }} ({{ result.car.fuel_type }})</h3>
+    <table class="table">
+        <tr><th>Paliwo</th><th>Spalanie efektywne (l/100km)</th><th>Ilość paliwa (l)</th><th>Koszt (zł)</th><th>Cena za litr (zł)</th></tr>
+        <tr>
+            <td>Benzyna</td>
+            <td>{{ result.petrol.effective }}</td>
+            <td>{{ result.petrol.fuel_used }}</td>
+            <td>{{ result.petrol.cost }}</td>
+            <td>{{ result.prices.petrol }}</td>
+        </tr>
+        {% if result.lpg %}
+        <tr>
+            <td>LPG</td>
+            <td>{{ result.lpg.effective }}</td>
+            <td>{{ result.lpg.fuel_used }}</td>
+            <td>{{ result.lpg.cost }}</td>
+            <td>{{ result.prices.petrol_lpg }}</td>
+        </tr>
+        {% endif %}
+    </table>
+{% endif %}
+{% endblock %}
